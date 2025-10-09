@@ -1,0 +1,38 @@
+<div>
+  <h3>Order</h3>
+  <div>
+    <form [formGroup]="currencyForm" (ngSubmit)="onCurrencySubmit()">
+      <label>Currency: </label>
+      <select formControlName="currency">
+        <option value="USD">USD</option>
+        <option value="EUR">EUR</option>
+      </select>
+      <button type="submit">Create Order</button>
+    </form>
+  </div>
+  @if (order(); as order) {
+  <div>
+    <h4>Order #{{ order.id }} ({{ order.currency }})</h4>
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Qty</th>
+          <th>Unit</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (oi of order.items; track $index) {
+        <tr>
+          <td>{{ oi.catalogItem.name }}</td>
+          <td>{{ oi.quantity }}</td>
+          <td>{{ oi.unitPrice | currency : order.currency }}</td>
+          <td>{{ oi.unitPrice * oi.quantity | currency : order.currency }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  }
+</div>

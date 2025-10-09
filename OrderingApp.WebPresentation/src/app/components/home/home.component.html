@@ -1,0 +1,13 @@
+<div
+  [style.display]="'flex'"
+  [style.flexDirection]="'column'"
+  [style.alignItems]="'center'"
+  [style.gap]="'2rem'"
+  [style.marginTop]="'3rem'"
+>
+  <h2>Welcome to the Ordering App</h2>
+  <div [style.display]="'flex'" [style.gap]="'1rem'">
+    <button mat-raised-button color="primary" (click)="goTo(ROUTE_PATHS().catalog)">Catalog</button>
+    <button mat-raised-button color="accent" (click)="goTo(ROUTE_PATHS().order)">Order</button>
+  </div>
+</div>

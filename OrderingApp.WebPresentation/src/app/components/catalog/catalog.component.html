@@ -1,0 +1,22 @@
+<div>
+  <h3>Catalog</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Price</th>
+        <th>Mode</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of items(); track $index) {
+
+      <tr>
+        <td>{{ item.name }}</td>
+        <td>{{ item.price | number : '1.2-2' }}</td>
+        <td>{{ item.priceMode }}</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
