@@ -1,5 +1,5 @@
 export enum PriceMode {
-  PerItem = 'perItem',
-  PerKg = 'perKg',
-  PerLiter = 'perLiter'
+  PerItem = 'PerItem',
+  PerKg = 'PerKg',
+  PerLiter = 'PerLiter'
 }
