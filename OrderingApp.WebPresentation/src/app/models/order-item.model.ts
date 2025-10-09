@@ -7,3 +7,11 @@ export interface OrderItem {
   unitPrice: number; // price converted to order currency at time of adding
   currency: string;
 }
+
+// Backend OrderItemResponse shape
+export interface OrderItemResponse {
+  id: number;
+  name: string;
+  quantity: number;
+  price: number; // unit price in order currency
+}
