@@ -1,36 +1,53 @@
+using FastEndpoints;
+using FastEndpoints.Swagger;
+using OrderingAPI.Services.Extensions;
 
 namespace OrderingAPI
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
+            // Configure custom services
+            builder.Services.ConfigureServices(builder.Configuration);
 
+            // Add framework services
             builder.Services.AddControllers();
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-            builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
+            builder.Services.AddFastEndpoints();
+            builder.Services.SwaggerDocument(o =>
+            {
+                o.DocumentSettings = s =>
+                {
+                    s.Title = "Task Management API";
+                    s.Version = "v1";
+                    s.Description = "API for managing tasks using FastEndpoints.";
+                };
+            });
 
             var app = builder.Build();
+
+            // Initialize database
+            await app.Services.InitializeDatabaseAsync();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
-                app.UseSwagger();
-                app.UseSwaggerUI();
+                app.UseOpenApi();
+                app.UseSwaggerUi(c =>
+                {
+                    c.DocumentTitle = "Task API Documentation";
+                    c.DocExpansion = "list";
+                });
             }
 
-            app.UseHttpsRedirection();
+            app.UseFastEndpoints();
 
+            app.UseHttpsRedirection();
             app.UseAuthorization();
 
-
-            app.MapControllers();
-
-            app.Run();
+            await app.RunAsync();
         }
     }
 }
