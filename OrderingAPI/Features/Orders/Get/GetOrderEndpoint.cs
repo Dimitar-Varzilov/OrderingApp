@@ -1,0 +1,38 @@
+using FastEndpoints;
+using Microsoft.EntityFrameworkCore;
+using OrderingAPI.Data;
+
+namespace OrderingAPI.Features.Orders.Get
+{
+	public class GetOrderEndpoint(AppDbContext context) : Endpoint<GetOrderRequest, GetOrderResponse>
+	{
+		public override void Configure()
+		{
+			Get("/api/orders/{OrderId}");
+			AllowAnonymous();
+		}
+
+		public override async Task HandleAsync(GetOrderRequest req, CancellationToken ct)
+		{
+			var order = await context.Orders
+				.Include(o => o.OrderItems)
+				.ThenInclude(oi => oi.CatalogItem)
+				.FirstOrDefaultAsync(o => o.Id == req.OrderId, ct);
+
+			if (order == null)
+			{
+				await Send.NotFoundAsync(cancellation: ct);
+				return;
+			}
+
+			// Assuming VAT is 20%
+			var vat = order.Subtotal * 0.20m;
+
+			var items = order.OrderItems.Select(oi => new OrderItemResponse(oi.Id, oi.CatalogItem?.Name ?? string.Empty, oi.Quantity, oi.Price)).ToList();
+
+			var response = new GetOrderResponse(order.Id, order.Currency, order.Subtotal, vat, order.Total + (vat - order.VatAmount), items);
+
+			await Send.OkAsync(response, cancellation: ct);
+		}
+	}
+}
