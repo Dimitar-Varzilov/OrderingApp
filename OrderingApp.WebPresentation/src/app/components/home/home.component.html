@@ -69,7 +69,7 @@
       <ul style="padding-left: 1rem; margin-top: 0.5rem">
         @for (o of recentOrders(); track $index) {
         <li>
-          <strong>Order #{{ o.Id }}</strong> — {{ o.Total | currency : o.Currency }}
+          <strong>Order #{{ o.id }}</strong> — {{ o.total | currency : o.currency }}
         </li>
         } @if (recentOrders().length === 0) {
         <li>No recent orders</li>

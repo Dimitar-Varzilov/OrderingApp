@@ -33,6 +33,8 @@ export const ROUTE_PATHS = {
   home: '',
   catalog: 'catalog',
   catalogCreate: 'catalog/create',
+  catalogDetail: 'catalog/:id',
   order: 'order',
   orderCreate: 'order/create',
+  orderDetail: 'order/:id',
 } as const;

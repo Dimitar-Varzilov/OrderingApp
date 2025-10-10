@@ -5,6 +5,7 @@ import { DecimalPipe, CurrencyPipe } from '@angular/common';
 import { ROUTE_PATHS } from '../../constants/api.constants';
 import { CatalogService } from '../../services/catalog.service';
 import { OrderService } from '../../services/order.service';
+import { PagedResult, Order, CatalogItem } from '../../models';
 
 @Component({
   selector: 'app-home',
@@ -18,42 +19,57 @@ export class HomeComponent {
   private readonly catalogService = inject(CatalogService);
   private readonly orderService = inject(OrderService);
 
-  private readonly catalogRef = this.catalogService.getAll();
-  private readonly ordersRef = this.orderService.getAll();
+  private readonly catalogRef = signal<PagedResult<CatalogItem> | undefined>(undefined);
+  private readonly ordersRef = signal<PagedResult<Order> | undefined>(undefined);
 
-  // expose recent items (take last 5)
+  private readonly _recentItemsLimit = 5;
+
   readonly recentCatalog = computed(() => {
-    const items = this.catalogRef.value?.() ?? [];
-    return Array.isArray(items) ? items.slice(-5).reverse() : [];
+    return this.catalogRef()?.items ?? [];
   });
 
   readonly recentOrders = computed(() => {
-    const orders = this.ordersRef.value?.() ?? [];
-    return Array.isArray(orders) ? orders.slice(-5).reverse() : [];
+    return this.ordersRef()?.items ?? [];
   });
 
-  private readonly catalogCountRef = this.catalogService.getCount();
-  private readonly ordersCountRef = this.orderService.getCount();
+  private readonly catalogCountRef = signal<number>(0);
+  private readonly ordersCountRef = signal<number>(0);
 
   readonly catalogCount = computed(() => {
     // prefer the dedicated count endpoint value when available
-    const c = this.catalogCountRef.value;
+    const c = this.catalogCountRef();
     if (typeof c === 'number' && c >= 0) return c;
-    return this.catalogRef.value?.length ?? 0;
+    return this.catalogRef()?.items?.length ?? 0;
   });
 
   readonly ordersCount = computed(() => {
-    const c = this.ordersCountRef.value;
+    // prefer the dedicated count endpoint value when available
+    const c = this.ordersCountRef();
     if (typeof c === 'number' && c >= 0) return c;
-    return this.ordersRef.value?.length ?? 0;
+    return this.ordersRef()?.items?.length ?? 0;
   });
+
+  constructor() {
+    this.load();
+  }
+
+  load() {
+    this.catalogService
+      .getPaged({ pageSize: this._recentItemsLimit })
+      .subscribe((r) => this.catalogRef.set(r));
+    this.orderService
+      .getPaged({ pageSize: this._recentItemsLimit })
+      .subscribe((r: PagedResult<Order>) => this.ordersRef.set(r));
+    // counts are HttpResourceRef -> read value()
+    this.catalogCountRef.set(this.catalogService.getCount().value());
+    this.ordersCountRef.set(this.orderService.getCount().value());
+  }
 
   goTo(route: string) {
     void this.router.navigate([route]);
   }
 
   refresh() {
-    // simple refresh: navigate to the same route to re-trigger guards/resolvers
-    void this.router.navigate([this.router.url]);
+    this.load();
   }
 }

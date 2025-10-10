@@ -13,16 +13,16 @@ import { MatButtonModule } from '@angular/material/button';
 export class CatalogComponent {
   private readonly svc = inject(CatalogService);
   private readonly router = inject(Router);
-  private readonly _items = this.svc.getAll();
 
-  readonly items = this._items.value.asReadonly();
+  private readonly pageRef = signal<any | null>(null);
+  readonly items = computed(() => this.pageRef()?.items ?? []);
 
   constructor() {
     this.load();
   }
 
-  private load() {
-    this._items.reload();
+  load(page = 1, pageSize = 10) {
+    this.svc.getPaged({ pageNumber: page, pageSize }).subscribe((r) => this.pageRef.set(r));
   }
 
   goToCreate() {

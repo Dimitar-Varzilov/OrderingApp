@@ -1,67 +1,64 @@
-import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { Order, GetOrderResponse } from '../models/order.model';
+import { httpResource, HttpResourceRef } from '@angular/common/http';
+import { Injectable, inject, Injector, runInInjectionContext } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Order } from '../models/order.model';
 import { ORDERS_ENDPOINTS } from '../constants/api.constants';
 import { buildHttpResourceRequest } from '../utils/http.utils';
+import { HttpParamsBuilder } from '../utils/http-params.utils';
+import { OrderQueryParameters } from '../models/pagination.model';
+import { PagedResult } from '../models/pagination.model';
 
 @Injectable({ providedIn: 'root' })
 export class OrderService {
-  createOrder(currency: string): HttpResourceRef<GetOrderResponse | undefined> {
-    return httpResource<GetOrderResponse>(() =>
-      buildHttpResourceRequest(ORDERS_ENDPOINTS.CREATE, 'POST', { currency })
+  private readonly http = inject(HttpClient);
+  private readonly injector = inject(Injector);
+  createOrder(currency: string): HttpResourceRef<Order | undefined> {
+    return runInInjectionContext(this.injector, () =>
+      httpResource<Order>(() =>
+        buildHttpResourceRequest(ORDERS_ENDPOINTS.CREATE, 'POST', { Currency: currency })
+      )
     );
   }
 
-  // httpResource-based variant for reactive resource usage
-  createOrderResource(currency: string): HttpResourceRef<GetOrderResponse | undefined> {
-    return httpResource(() =>
-      buildHttpResourceRequest(ORDERS_ENDPOINTS.CREATE, 'POST', { currency })
+  addItemResource(orderId: number, catalogItemId: number, quantity: number, exchangeRate: number) {
+    return runInInjectionContext(this.injector, () =>
+      httpResource(() =>
+        buildHttpResourceRequest(ORDERS_ENDPOINTS.ADD_ITEM, 'POST', {
+          OrderId: orderId,
+          CatalogItemId: catalogItemId,
+          Quantity: quantity,
+          ExchangeRate: exchangeRate,
+        })
+      )
     );
   }
 
-  addItem(orderId: number, catalogItemId: number, quantity: number, exchangeRate: number) {
-    return httpResource(() =>
-      buildHttpResourceRequest(ORDERS_ENDPOINTS.ADD_ITEM, 'POST', {
-        orderId,
-        catalogItemId,
-        quantity,
-        exchangeRate,
-      })
+  getOrderByIdResource(orderId: number): HttpResourceRef<Order | undefined> {
+    return runInInjectionContext(this.injector, () =>
+      httpResource<Order>(() => ORDERS_ENDPOINTS.GET_BY_ID(orderId))
     );
   }
 
-  // httpResource-based variant for add-item
-  addItemResource(
-    orderId: number,
-    catalogItemId: number,
-    quantity: number,
-    exchangeRate: number
-  ): HttpResourceRef<any> {
-    return httpResource(() =>
-      buildHttpResourceRequest(ORDERS_ENDPOINTS.ADD_ITEM, 'POST', {
-        orderId,
-        catalogItemId,
-        quantity,
-        exchangeRate,
-      })
+  getOrders(
+    parameters: OrderQueryParameters = {}
+  ): HttpResourceRef<PagedResult<Order> | undefined> {
+    const params = HttpParamsBuilder.fromQueryParams(parameters);
+    return runInInjectionContext(this.injector, () =>
+      httpResource<PagedResult<Order>>(() =>
+        buildHttpResourceRequest(ORDERS_ENDPOINTS.BASE, 'GET', undefined, { params })
+      )
     );
   }
-  // httpResource-based variant for reactive retrieval
-  getOrderResource(orderId: number): HttpResourceRef<GetOrderResponse | undefined> {
-    return httpResource<GetOrderResponse>(() => ORDERS_ENDPOINTS.GET_BY_ID(orderId));
-  }
 
-  // get all orders (list) so callers can compute counts
-  getAll(): HttpResourceRef<GetOrderResponse[]> {
-    return httpResource<GetOrderResponse[]>(() => ORDERS_ENDPOINTS.BASE, {
-      defaultValue: [],
-    });
+  getPaged(parameters: OrderQueryParameters = {}): Observable<PagedResult<Order>> {
+    const params = HttpParamsBuilder.fromQueryParams(parameters);
+    return this.http.get<PagedResult<Order>>(ORDERS_ENDPOINTS.BASE, { params });
   }
 
   getCount(): HttpResourceRef<number> {
-    return httpResource<number>(() => ORDERS_ENDPOINTS.COUNT, {
-      defaultValue: 0,
-    });
+    return runInInjectionContext(this.injector, () =>
+      httpResource<number>(() => ORDERS_ENDPOINTS.COUNT, { defaultValue: 0 })
+    );
   }
 }

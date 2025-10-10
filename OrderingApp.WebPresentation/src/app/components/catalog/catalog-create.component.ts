@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, computed, inject, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
 import { Router } from '@angular/router';
 import { CatalogService } from '../../services/catalog.service';
 import { PriceMode } from '../../models/price-mode.enum';
@@ -11,6 +11,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { HttpResourceRef } from '@angular/common/http';
+import { ROUTE_PATHS } from '../../constants/api.constants';
 
 @Component({
   selector: 'app-catalog-create',
@@ -110,28 +111,41 @@ export class CatalogCreateComponent {
 
     const { name, price, priceMode } = this.form.getRawValue();
     const body: BaseCatalogItem = {
-      name: (name ?? '').trim(),
-      price: Number(price) || 0,
-      priceMode: priceMode as PriceMode,
+      name: name.trim(),
+      price: Number(price),
+      priceMode: priceMode,
     };
 
-    // optimistic UI: show loading immediately and trigger POST
+    // optimistic UI: show loading immediately and trigger POST resource
     this.creating.set(true);
-    this.createRef = this.catalogService.create(body);
+    this.createRef = this.catalogService.createCatalogItem(body);
+    // trigger the POST
     this.createRef.reload();
 
-    // react to the resource value becoming available
+    // watch the resource value and react when result arrives or error occurs
     computed(() => {
       const created = this.createRef?.value();
+      const status =
+        typeof this.createRef?.statusCode === 'function' ? this.createRef?.statusCode() : undefined;
+
       if (created) {
         this.creating.set(false);
         this.snackBar.open('Catalog item created', undefined, { duration: 3000 });
-        void this.router.navigate(['/catalog']);
+        void this.router.navigate([ROUTE_PATHS.catalog]);
+        return;
+      }
+
+      // if a status code is available and indicates error, surface it
+      if (typeof status === 'number' && status >= 400) {
+        this.creating.set(false);
+        this.snackBar.open('Failed to create catalog item (server error)', undefined, {
+          duration: 5000,
+        });
       }
     });
   }
 
   cancel() {
-    void this.router.navigate(['/']);
+    void this.router.navigate([ROUTE_PATHS.home]);
   }
 }

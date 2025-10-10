@@ -1,6 +1,6 @@
 import { HttpResourceRequest } from '@angular/common/http';
 import { httpMethods } from '../constants/http.constants';
-import { RestHttpResourceRequest } from '../models/http.models';
+import { RestHttpResourceRequest } from '../models/http.model';
 
 export const buildHttpResourceRequest = <TBody = unknown>(
   url: string,
