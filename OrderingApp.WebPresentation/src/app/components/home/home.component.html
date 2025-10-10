@@ -1,13 +1,80 @@
-<div
-  [style.display]="'flex'"
-  [style.flexDirection]="'column'"
-  [style.alignItems]="'center'"
-  [style.gap]="'2rem'"
-  [style.marginTop]="'3rem'"
->
-  <h2>Welcome to the Ordering App</h2>
-  <div [style.display]="'flex'" [style.gap]="'1rem'">
-    <button mat-raised-button color="primary" (click)="goTo(ROUTE_PATHS().catalog)">Catalog</button>
-    <button mat-raised-button color="accent" (click)="goTo(ROUTE_PATHS().order)">Order</button>
+<div class="home-dashboard" style="padding: 1rem">
+  <h2>Ordering App Dashboard</h2>
+
+  <div class="stats-grid" style="display: flex; gap: 1rem; flex-wrap: wrap; margin: 1rem 0">
+    <div
+      class="stat-card"
+      style="
+        flex: 1 1 30%;
+        min-width: 200px;
+        padding: 1rem;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+      "
+    >
+      <div style="font-size: 28px; color: #1976d2">{{ catalogCount() }}</div>
+      <div style="color: #666">Total Catalog Items</div>
+    </div>
+
+    <div
+      class="stat-card"
+      style="
+        flex: 1 1 30%;
+        min-width: 200px;
+        padding: 1rem;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+      "
+    >
+      <div style="font-size: 28px; color: #00acc1">{{ ordersCount() }}</div>
+      <div style="color: #666">Total Orders</div>
+    </div>
   </div>
+
+  <section style="margin: 1rem 0; padding: 1rem; border: 1px solid #e0e0e0; border-radius: 6px">
+    <h3 style="margin-top: 0">Quick Actions</h3>
+    <div style="display: flex; gap: 1rem">
+      <button mat-stroked-button color="primary" (click)="goTo(ROUTE_PATHS.catalogCreate)">
+        Create Catalog Item
+      </button>
+      <button mat-stroked-button color="accent" (click)="goTo(ROUTE_PATHS.orderCreate)">
+        Create Order
+      </button>
+      <button mat-stroked-button (click)="refresh()">Refresh Data</button>
+    </div>
+  </section>
+
+  <section style="display: flex; gap: 1rem; margin-top: 1rem">
+    <div style="flex: 1; padding: 1rem; border: 1px solid #e0e0e0; border-radius: 6px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <h4 style="margin: 0">Recent Catalog Items</h4>
+        <button mat-button (click)="goTo(ROUTE_PATHS.catalog)">View All</button>
+      </div>
+      <ul style="padding-left: 1rem; margin-top: 0.5rem">
+        @for (item of recentCatalog(); track $index) {
+        <li>
+          <strong>{{ item.name }}</strong> — {{ item.price | number : '1.2-2' }}
+        </li>
+        } @if (recentCatalog().length === 0) {
+        <li>No recent catalog items</li>
+        }
+      </ul>
+    </div>
+
+    <div style="flex: 1; padding: 1rem; border: 1px solid #e0e0e0; border-radius: 6px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <h4 style="margin: 0">Recent Orders</h4>
+        <button mat-button (click)="goTo(ROUTE_PATHS.order)">View All</button>
+      </div>
+      <ul style="padding-left: 1rem; margin-top: 0.5rem">
+        @for (o of recentOrders(); track $index) {
+        <li>
+          <strong>Order #{{ o.Id }}</strong> — {{ o.Total | currency : o.Currency }}
+        </li>
+        } @if (recentOrders().length === 0) {
+        <li>No recent orders</li>
+        }
+      </ul>
+    </div>
+  </section>
 </div>

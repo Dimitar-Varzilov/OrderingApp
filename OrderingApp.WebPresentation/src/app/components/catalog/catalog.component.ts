@@ -1,25 +1,31 @@
 import { Component, signal, computed, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CatalogService } from '../../services/catalog.service';
-import { CatalogItem } from '../../models/catalog-item.model';
 import { DecimalPipe } from '@angular/common';
+import { Router } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-catalog',
   templateUrl: './catalog.component.html',
-  imports: [DecimalPipe],
+  imports: [DecimalPipe, MatButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CatalogComponent {
   private readonly svc = inject(CatalogService);
-  private readonly _items = signal<CatalogItem[]>([]);
+  private readonly router = inject(Router);
+  private readonly _items = this.svc.getAll();
 
-  readonly items = computed(() => this._items());
+  readonly items = this._items.value.asReadonly();
 
   constructor() {
     this.load();
   }
 
-  load() {
-    this.svc.getAll().subscribe((r) => this._items.set(r));
+  private load() {
+    this._items.reload();
+  }
+
+  goToCreate() {
+    void this.router.navigate(['/catalog/create']);
   }
 }

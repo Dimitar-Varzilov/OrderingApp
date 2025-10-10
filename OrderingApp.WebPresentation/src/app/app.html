@@ -1,2 +1,11 @@
-<mat-toolbar color="primary">Ordering App</mat-toolbar>
-<router-outlet />
+<mat-toolbar color="primary">
+  <span class="app-title" style="cursor: pointer" (click)="navigateTo(ROUTE_PATHS.home)"
+    >Ordering App</span
+  >
+  <span style="flex: 1 1 auto"></span>
+  <button mat-button (click)="navigateTo(ROUTE_PATHS.catalog)">Catalog</button>
+  <button mat-button (click)="navigateTo(ROUTE_PATHS.order)">Orders</button>
+</mat-toolbar>
+<main class="py-4">
+  <router-outlet />
+</main>

@@ -1,5 +1,8 @@
 <div>
-  <h3>Order</h3>
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <h3>Order</h3>
+    <button mat-raised-button color="primary" (click)="goToCreate()">Create</button>
+  </div>
   <div>
     <form [formGroup]="currencyForm" (ngSubmit)="onCurrencySubmit()">
       <label>Currency: </label>
@@ -12,7 +15,7 @@
   </div>
   @if (order(); as order) {
   <div>
-    <h4>Order #{{ order.id }} ({{ order.currency }})</h4>
+    <h4>Order #{{ order.Id }} ({{ order.Currency }})</h4>
     <table>
       <thead>
         <tr>
@@ -23,12 +26,12 @@
         </tr>
       </thead>
       <tbody>
-        @for (oi of order.items; track $index) {
+        @for (oi of order.OrderItems; track $index) {
         <tr>
-          <td>{{ oi.catalogItem.name }}</td>
-          <td>{{ oi.quantity }}</td>
-          <td>{{ oi.unitPrice | currency : order.currency }}</td>
-          <td>{{ oi.unitPrice * oi.quantity | currency : order.currency }}</td>
+          <td>{{ oi.Name }}</td>
+          <td>{{ oi.Quantity }}</td>
+          <td>{{ oi.Price | currency : order.Currency }}</td>
+          <td>{{ oi.Price * oi.Quantity | currency : order.Currency }}</td>
         </tr>
         }
       </tbody>
