@@ -56,6 +56,16 @@ namespace OrderingAPI.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<decimal>("Subtotal")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("numeric")
+                        .HasDefaultValue(0m);
+
+                    b.Property<decimal>("Total")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("numeric")
+                        .HasComputedColumnSql("\"Subtotal\" + (\"Subtotal\" * \"VatAmount\")", true);
+
                     b.Property<decimal>("VatAmount")
                         .HasColumnType("numeric");
 

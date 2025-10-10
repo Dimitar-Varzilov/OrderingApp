@@ -13,6 +13,17 @@ namespace OrderingAPI.Data.Configurations
 			builder.HasMany(o => o.OrderItems)
 				.WithOne(oi => oi.Order)
 				.HasForeignKey(oi => oi.OrderId);
+
+			builder.Property(o => o.Subtotal)
+				.HasColumnType("numeric")
+				.HasDefaultValue(0m)
+				.ValueGeneratedOnAddOrUpdate()
+				.Metadata.SetAfterSaveBehavior(Microsoft.EntityFrameworkCore.Metadata.PropertySaveBehavior.Ignore);
+
+			// Total is a stored generated column in DB: Subtotal + (Subtotal * VatAmount)
+			builder.Property(o => o.Total)
+				.HasColumnType("numeric")
+				.HasComputedColumnSql("\"Subtotal\" + (\"Subtotal\" * \"VatAmount\")", stored: true);
 		}
 	}
 }

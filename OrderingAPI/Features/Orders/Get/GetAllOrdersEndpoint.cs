@@ -1,39 +1,22 @@
 using FastEndpoints;
-using Microsoft.EntityFrameworkCore;
-using OrderingAPI.Data;
+using OrderingAPI.Features.Common;
+using OrderingAPI.Services;
 
 namespace OrderingAPI.Features.Orders.Get
 {
-    public class GetAllOrdersEndpoint(AppDbContext context) : EndpointWithoutRequest<List<GetOrderResponse>>
-    {
-        public override void Configure()
-        {
-            Get("/api/orders");
-            AllowAnonymous();
-        }
+	public class GetAllOrdersEndpoint(IOrderService orderService) : Endpoint<GetOrdersQuery, PagedResponse<GetOrderResponse>>
+	{
+		public override void Configure()
+		{
+			Get("/api/orders");
+			AllowAnonymous();
+		}
 
-        public override async Task HandleAsync(CancellationToken ct)
-        {
-            var orders = await context.Orders
-                .Include(o => o.OrderItems)
-                .ThenInclude(oi => oi.CatalogItem)
-                .AsNoTracking()
-                .ToListAsync(ct);
+		public override async Task HandleAsync(GetOrdersQuery req, CancellationToken ct)
+		{
+			var paged = await orderService.GetPagedOrdersAsync(req.Page, req.PageSize, req.SortBy, req.SortDesc, req.Filter, ct);
 
-            var responses = orders.Select(order =>
-            {
-                // Assuming VAT is 20%
-                var vat = order.Subtotal * 0.20m;
-
-                var items = order.OrderItems
-                    .Select(oi => new OrderItemResponse(oi.Id, oi.CatalogItem?.Name ?? string.Empty, oi.Quantity, oi.Price))
-                    .ToList();
-
-                var response = new GetOrderResponse(order.Id, order.Currency, order.Subtotal, vat, order.Total + (vat - order.VatAmount), items);
-                return response;
-            }).ToList();
-
-            await Send.OkAsync(responses, cancellation: ct);
-        }
-    }
+			await Send.OkAsync(paged, cancellation: ct);
+		}
+	}
 }

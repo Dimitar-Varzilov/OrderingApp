@@ -1,10 +1,9 @@
 using FastEndpoints;
-using Microsoft.EntityFrameworkCore;
-using OrderingAPI.Data;
+using OrderingAPI.Services;
 
 namespace OrderingAPI.Features.Orders.Get
 {
-    public class GetOrdersCountEndpoint(AppDbContext context) : EndpointWithoutRequest<int>
+    public class GetOrdersCountEndpoint(IOrderService orderService) : EndpointWithoutRequest<int>
     {
         public override void Configure()
         {
@@ -14,7 +13,7 @@ namespace OrderingAPI.Features.Orders.Get
 
         public override async Task HandleAsync(CancellationToken ct)
         {
-            var count = await context.Orders.AsNoTracking().CountAsync(ct);
+            var count = await orderService.GetCountAsync(ct);
             await Send.OkAsync(count, cancellation: ct);
         }
     }

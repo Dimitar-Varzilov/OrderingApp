@@ -1,21 +1,20 @@
 using FastEndpoints;
-using Microsoft.EntityFrameworkCore;
-using OrderingAPI.Data;
+using OrderingAPI.Services;
 
 namespace OrderingAPI.Features.Catalog.Get
 {
-    public class GetCatalogCountEndpoint(AppDbContext context) : EndpointWithoutRequest<int>
-    {
-        public override void Configure()
-        {
-            Get("/api/catalog/count");
-            AllowAnonymous();
-        }
+	public class GetCatalogCountEndpoint(ICatalogService catalogService) : EndpointWithoutRequest<int>
+	{
+		public override void Configure()
+		{
+			Get("/api/catalog/count");
+			AllowAnonymous();
+		}
 
-        public override async Task HandleAsync(CancellationToken ct)
-        {
-            var count = await context.CatalogItems.AsNoTracking().CountAsync(ct);
-            await Send.OkAsync(count, cancellation: ct);
-        }
-    }
+		public override async Task HandleAsync(CancellationToken ct)
+		{
+			var count = await catalogService.GetCountAsync(ct);
+			await Send.OkAsync(count, cancellation: ct);
+		}
+	}
 }

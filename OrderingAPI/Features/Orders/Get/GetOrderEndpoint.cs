@@ -1,10 +1,9 @@
 using FastEndpoints;
-using Microsoft.EntityFrameworkCore;
-using OrderingAPI.Data;
+using OrderingAPI.Services;
 
 namespace OrderingAPI.Features.Orders.Get
 {
-	public class GetOrderEndpoint(AppDbContext context) : Endpoint<GetOrderRequest, GetOrderResponse>
+	public class GetOrderEndpoint(IOrderService orderService) : Endpoint<GetOrderRequest, GetOrderResponse>
 	{
 		public override void Configure()
 		{
@@ -14,10 +13,7 @@ namespace OrderingAPI.Features.Orders.Get
 
 		public override async Task HandleAsync(GetOrderRequest req, CancellationToken ct)
 		{
-			var order = await context.Orders
-				.Include(o => o.OrderItems)
-				.ThenInclude(oi => oi.CatalogItem)
-				.FirstOrDefaultAsync(o => o.Id == req.OrderId, ct);
+			var order = await orderService.GetByIdAsync(req.OrderId, ct);
 
 			if (order == null)
 			{
@@ -25,12 +21,7 @@ namespace OrderingAPI.Features.Orders.Get
 				return;
 			}
 
-			// Assuming VAT is 20%
-			var vat = order.Subtotal * 0.20m;
-
-			var items = order.OrderItems.Select(oi => new OrderItemResponse(oi.Id, oi.CatalogItem?.Name ?? string.Empty, oi.Quantity, oi.Price)).ToList();
-
-			var response = new GetOrderResponse(order.Id, order.Currency, order.Subtotal, vat, order.Total + (vat - order.VatAmount), items);
+			var response = GetOrderResponseExtensions.FromOrder(order);
 
 			await Send.OkAsync(response, cancellation: ct);
 		}

@@ -1,23 +1,21 @@
+using OrderingAPI.Domain.Events;
+
 namespace OrderingAPI.Domain.Entities
 {
-	public record Order(int Id, string Currency)
+	public record Order(int Id, string Currency, decimal VatAmount, decimal Subtotal, decimal Total) : IHasDomainEvents
 	{
+		private readonly List<IDomainEvent> _domainEvents = [];
+		public IReadOnlyCollection<IDomainEvent> DomainEvents => _domainEvents.AsReadOnly();
+		public void AddDomainEvent(IDomainEvent @event)
+		{
+			_domainEvents.Add(@event);
+		}
+
+		public void ClearDomainEvents()
+		{
+			_domainEvents.Clear();
+		}
+
 		public IEnumerable<OrderItem> OrderItems { get; init; } = [];
-
-		public decimal Subtotal => OrderItems.Sum(oi => oi.Price * oi.Quantity);
-		public decimal VatAmount { get; init; }
-		public decimal Total => Subtotal + VatAmount;
-
-		public Order AddItem(OrderItem item)
-		{
-			var items = new List<OrderItem>(OrderItems) { item };
-			return this with { OrderItems = items };
-		}
-
-		public Order RemoveItem(int orderItemId)
-		{
-			var items = OrderItems.Where(oi => oi.Id != orderItemId);
-			return this with { OrderItems = items };
-		}
 	}
 }

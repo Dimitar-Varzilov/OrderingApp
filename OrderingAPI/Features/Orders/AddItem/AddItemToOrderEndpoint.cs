@@ -1,10 +1,9 @@
 using FastEndpoints;
-using OrderingAPI.Data;
-using OrderingAPI.Domain.Entities;
+using OrderingAPI.Services;
 
 namespace OrderingAPI.Features.Orders.AddItem
 {
-	public class AddItemToOrderEndpoint(AppDbContext context) : Endpoint<AddItemToOrderRequest, AddItemToOrderResponse>
+	public class AddItemToOrderEndpoint(IOrderService orderService) : Endpoint<AddItemToOrderRequest, AddItemToOrderResponse>
 	{
 		public override void Configure()
 		{
@@ -14,26 +13,19 @@ namespace OrderingAPI.Features.Orders.AddItem
 
 		public override async Task HandleAsync(AddItemToOrderRequest req, CancellationToken ct)
 		{
-			var order = await context.Orders.FindAsync([req.OrderId], ct);
-			var catalogItem = await context.CatalogItems.FindAsync([req.CatalogItemId], ct);
+			// Delegate add-item logic to the order service
+			var updatedOrder = await orderService.AddItemToOrder(req.OrderId, req.CatalogItemId, req.Quantity);
 
-			if (order == null || catalogItem == null)
+			if (updatedOrder == null || updatedOrder.OrderItems == null || !updatedOrder.OrderItems.Any())
 			{
-				await Send.NotFoundAsync(cancellation: ct);
+				await Send.ErrorsAsync(StatusCodes.Status400BadRequest, cancellation: ct);
 				return;
 			}
 
-			var orderItem = new OrderItem(0, req.OrderId, req.CatalogItemId, req.Quantity, catalogItem.Price * req.ExchangeRate, order.Currency)
-			{
-				CatalogItem = catalogItem,
-				Order = order
-			};
+			// Attempt to determine the newly added OrderItem id (take the highest id)
+			var addedItemId = updatedOrder.OrderItems.OrderByDescending(oi => oi.Id).First().Id;
 
-			// mutate order in EF by adding to context rather than using immutable helper
-			context.OrderItems.Add(orderItem);
-			await context.SaveChangesAsync(ct);
-
-			await Send.OkAsync(new AddItemToOrderResponse(orderItem.Id), cancellation: ct);
+			await Send.OkAsync(new AddItemToOrderResponse(addedItemId), cancellation: ct);
 		}
 	}
 }

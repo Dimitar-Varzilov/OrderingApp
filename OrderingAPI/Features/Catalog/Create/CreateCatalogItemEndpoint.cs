@@ -1,10 +1,9 @@
 using FastEndpoints;
-using OrderingAPI.Data;
-using OrderingAPI.Domain.Entities;
+using OrderingAPI.Services;
 
 namespace OrderingAPI.Features.Catalog.Create
 {
-	public class CreateCatalogItemEndpoint(AppDbContext context) : Endpoint<CreateCatalogItemRequest, CreateCatalogItemResponse>
+	public class CreateCatalogItemEndpoint(ICatalogService catalogService) : Endpoint<CreateCatalogItemRequest, CreateCatalogItemResponse>
 	{
 		public override void Configure()
 		{
@@ -14,12 +13,7 @@ namespace OrderingAPI.Features.Catalog.Create
 
 		public override async Task HandleAsync(CreateCatalogItemRequest req, CancellationToken ct)
 		{
-			// create positional record using constructor
-			var newItem = new CatalogItem(0, req.Name, req.Price, req.PriceMode);
-
-			context.CatalogItems.Add(newItem);
-			await context.SaveChangesAsync(ct);
-
+			var newItem = await catalogService.CreateAsync(req.Name, req.Price, req.PriceMode, ct);
 			await Send.OkAsync(new CreateCatalogItemResponse(newItem.Id, newItem.Name, newItem.Price, newItem.PriceMode), cancellation: ct);
 		}
 	}

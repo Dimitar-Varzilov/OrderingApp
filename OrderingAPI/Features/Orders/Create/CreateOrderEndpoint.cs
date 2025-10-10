@@ -1,9 +1,9 @@
 using FastEndpoints;
-using OrderingAPI.Data;
+using OrderingAPI.Services;
 
 namespace OrderingAPI.Features.Orders.Create
 {
-	public class CreateOrderEndpoint(AppDbContext context) : Endpoint<CreateOrderRequest, CreateOrderResponse>
+	public class CreateOrderEndpoint(IOrderService orderService) : Endpoint<CreateOrderRequest, CreateOrderResponse>
 	{
 		public override void Configure()
 		{
@@ -13,10 +13,7 @@ namespace OrderingAPI.Features.Orders.Create
 
 		public override async Task HandleAsync(CreateOrderRequest req, CancellationToken ct)
 		{
-			var newOrder = new Domain.Entities.Order(0, req.Currency);
-
-			context.Orders.Add(newOrder);
-			await context.SaveChangesAsync(ct);
+			var newOrder = await orderService.CreateOrder(req.Currency, req.CatalogItemsQuantities);
 
 			await Send.OkAsync(new CreateOrderResponse(newOrder.Id, newOrder.Currency), cancellation: ct);
 		}
