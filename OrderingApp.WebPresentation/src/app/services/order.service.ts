@@ -1,36 +1,67 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { Order } from '../models/order.model';
+import { Order, GetOrderResponse } from '../models/order.model';
+import { ORDERS_ENDPOINTS } from '../constants/api.constants';
+import { buildHttpResourceRequest } from '../utils/http.utils';
 
 @Injectable({ providedIn: 'root' })
 export class OrderService {
-  private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/orders';
-  private readonly currentOrder$ = new BehaviorSubject<Order | null>(null);
-
-  createOrder(currency: string): Observable<Order> {
-    return this.http.post<Order>(this.baseUrl, { currency });
+  createOrder(currency: string): HttpResourceRef<GetOrderResponse | undefined> {
+    return httpResource<GetOrderResponse>(() =>
+      buildHttpResourceRequest(ORDERS_ENDPOINTS.CREATE, 'POST', { currency })
+    );
   }
 
-  setCurrentOrder(order: Order | null) {
-    this.currentOrder$.next(order);
-  }
-
-  getCurrentOrder() {
-    return this.currentOrder$.asObservable();
+  // httpResource-based variant for reactive resource usage
+  createOrderResource(currency: string): HttpResourceRef<GetOrderResponse | undefined> {
+    return httpResource(() =>
+      buildHttpResourceRequest(ORDERS_ENDPOINTS.CREATE, 'POST', { currency })
+    );
   }
 
   addItem(orderId: number, catalogItemId: number, quantity: number, exchangeRate: number) {
-    return this.http.post(`${this.baseUrl}/add-item`, {
-      orderId,
-      catalogItemId,
-      quantity,
-      exchangeRate,
+    return httpResource(() =>
+      buildHttpResourceRequest(ORDERS_ENDPOINTS.ADD_ITEM, 'POST', {
+        orderId,
+        catalogItemId,
+        quantity,
+        exchangeRate,
+      })
+    );
+  }
+
+  // httpResource-based variant for add-item
+  addItemResource(
+    orderId: number,
+    catalogItemId: number,
+    quantity: number,
+    exchangeRate: number
+  ): HttpResourceRef<any> {
+    return httpResource(() =>
+      buildHttpResourceRequest(ORDERS_ENDPOINTS.ADD_ITEM, 'POST', {
+        orderId,
+        catalogItemId,
+        quantity,
+        exchangeRate,
+      })
+    );
+  }
+  // httpResource-based variant for reactive retrieval
+  getOrderResource(orderId: number): HttpResourceRef<GetOrderResponse | undefined> {
+    return httpResource<GetOrderResponse>(() => ORDERS_ENDPOINTS.GET_BY_ID(orderId));
+  }
+
+  // get all orders (list) so callers can compute counts
+  getAll(): HttpResourceRef<GetOrderResponse[]> {
+    return httpResource<GetOrderResponse[]>(() => ORDERS_ENDPOINTS.BASE, {
+      defaultValue: [],
     });
   }
 
-  getOrder(orderId: number): Observable<Order> {
-    return this.http.get<Order>(`${this.baseUrl}/${orderId}`);
+  getCount(): HttpResourceRef<number> {
+    return httpResource<number>(() => ORDERS_ENDPOINTS.COUNT, {
+      defaultValue: 0,
+    });
   }
 }

@@ -1,23 +1,16 @@
-import { OrderItem } from './order-item.model';
+import { OrderItemResponse } from './order-item.model';
 
 export interface Order {
-  id: number;
-  currency: string;
-  items: OrderItem[];
+  Id: number;
+  Currency: string;
+  Items: any[]; // client-side order representation kept loose
 }
 
 export interface GetOrderResponse {
-  id: number;
-  currency: string;
-  subtotal: number;
-  vatAmount: number;
-  total: number;
-  orderItems: OrderItemResponse[];
-}
-
-export interface OrderItemResponse {
-  id: number;
-  name: string;
-  quantity: number;
-  price: number;
+  Id: number;
+  Currency: string;
+  Subtotal: number;
+  VatAmount: number;
+  Total: number;
+  OrderItems: OrderItemResponse[];
 }
