@@ -4,50 +4,71 @@ using OrderingAPI.Services.Extensions;
 
 namespace OrderingAPI
 {
-	public class Program
-	{
-		public static async Task Main(string[] args)
-		{
-			var builder = WebApplication.CreateBuilder(args);
+    public class Program
+    {
+        // Define a name for the CORS policy to make it easy to reference.
+        private static readonly string _myAllowSpecificOrigins = "_myAllowSpecificOrigins";
 
-			// Configure custom services
-			builder.Services.ConfigureServices(builder.Configuration);
+        public static async Task Main(string[] args)
+        {
+            var builder = WebApplication.CreateBuilder(args);
 
-			// Add framework services
-			builder.Services.AddControllers();
-			builder.Services.AddFastEndpoints();
-			builder.Services.SwaggerDocument(o =>
-			{
-				o.DocumentSettings = s =>
-				{
-					s.Title = "Order Management API";
-					s.Version = "v1";
-					s.Description = "API for managing orders using FastEndpoints.";
-				};
-			});
+            // Configure custom services
+            builder.Services.ConfigureServices(builder.Configuration);
 
-			var app = builder.Build();
+            // Add framework services
+            builder.Services.AddControllers();
+            builder.Services.AddFastEndpoints();
+            builder.Services.SwaggerDocument(o =>
+            {
+                o.DocumentSettings = s =>
+                {
+                    s.Title = "Order Management API";
+                    s.Version = "v1";
+                    s.Description = "API for managing orders using FastEndpoints.";
+                };
+            });
 
-			// Initialize database
-			await app.Services.InitializeDatabaseAsync();
+            // Add CORS services and define the policy.
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy(name: _myAllowSpecificOrigins,
+                    policy =>
+                    {
+                        // Read the allowed origins from appsettings.json
+                        var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
+                        if (allowedOrigins != null && allowedOrigins.Length > 0)
+                        {
+                            policy.WithOrigins(allowedOrigins)
+                                .AllowAnyHeader()
+                                .AllowAnyMethod();
+                        }
+                    });
+            });
 
-			// Configure the HTTP request pipeline.
-			if (app.Environment.IsDevelopment())
-			{
-				app.UseOpenApi();
-				app.UseSwaggerUi(c =>
-				{
-					c.DocumentTitle = "Ordering API Documentation";
-					c.DocExpansion = "list";
-				});
-			}
+            var app = builder.Build();
 
-			app.UseFastEndpoints();
+            // Initialize database
+            await app.Services.InitializeDatabaseAsync();
 
-			app.UseHttpsRedirection();
-			app.UseAuthorization();
+            // Configure the HTTP request pipeline.
+            if (app.Environment.IsDevelopment())
+            {
+                app.UseOpenApi();
+                app.UseSwaggerUi(c =>
+                {
+                    c.DocumentTitle = "Ordering API Documentation";
+                    c.DocExpansion = "list";
+                });
+            }
 
-			await app.RunAsync();
-		}
-	}
+            app.UseFastEndpoints();
+
+            app.UseHttpsRedirection();
+            app.UseCors(_myAllowSpecificOrigins);
+            app.UseAuthorization();
+
+            await app.RunAsync();
+        }
+    }
 }
