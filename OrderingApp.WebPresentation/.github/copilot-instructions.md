@@ -38,9 +38,13 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Keep templates simple and avoid complex logic
 - Use native control flow (`@if`, `@for`, `@switch`) instead of `*ngIf`, `*ngFor`, `*ngSwitch`
 - Use the async pipe to handle observables
+- Use material components for consistent UI/UX
+- Ensure accessibility with proper ARIA attributes and semantic HTML
 
 ## Services
 
 - Design services around a single responsibility
 - Use the `providedIn: 'root'` option for singleton services
 - Use the `inject()` function instead of constructor injection
+- Prefer `HttpResource` for data fetching and caching
+- Do NOT use `HttpClient` directly in components, always wrap it in a service
