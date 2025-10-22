@@ -27,13 +27,12 @@ namespace OrderingAPI.Services
             }
 
 			var p = Math.Max(page, 1);
-			var ps = Math.Clamp(pageSize, 1, 100);
 
-			var items = await query.Skip((p - 1) * ps).Take(ps)
+			var items = await query.Skip((p - 1) * pageSize).Take(pageSize)
 				.Select(ci => new GetCatalogItemResponse(ci.Id, ci.Name, ci.Price, ci.PriceMode))
 				.ToListAsync(ct);
 
-			return new PagedResponse<GetCatalogItemResponse>(p, ps, total, items);
+			return new PagedResponse<GetCatalogItemResponse>(p, pageSize, total, items);
 		}
 
 		public async Task<int> GetCountAsync(CancellationToken ct = default)
